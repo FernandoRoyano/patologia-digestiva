@@ -186,7 +186,7 @@ main {
 }
 
 button, a {
-  transition: all var(--duration-base) var(--ease-out);
+  transition: color .18s, background-color .18s, border-color .18s;
 }
 
 ::selection {

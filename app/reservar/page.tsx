@@ -1,26 +1,15 @@
-import styles from "../styles/reservar.module.css";
+import Link from "next/link";
+import { seo } from "../site";
+import Calendar from "./Calendar";
 
-export default function ReservarPage() {
-  return (
-    <div className={styles.page}>
-      <section className={styles.header}>
-        <p className={styles.badge}>Reservar consulta</p>
-        <h1 className={styles.title}>Agenda tu videollamada</h1>
-        <p className={styles.text}>
-          Selecciona el día y la hora que mejor te vengan. La primera consulta
-          de valoración es gratuita.
-        </p>
-      </section>
+export const metadata = seo("/reservar", "Reservar valoración gratuita online", "Elige fecha y hora para tu primera videollamada de 30 minutos con Diego Royano. Sin compromiso.");
 
-      <div className={styles.calendarWrapper}>
-        <iframe
-          src="https://calendly.com/royanocabrerodiego/30min?hide_gdpr_banner=1"
-          width="100%"
-          height="700"
-          style={{ border: 'none' }}
-          title="Reservar videollamada"
-        />
-      </div>
-    </div>
-  );
+export default function Reserve() {
+  return <section className="wrap lead">
+    <p className="kicker">Videollamada · 30 minutos</p>
+    <h1>Tu valoración gratuita</h1>
+    <p>Hablaremos de tus objetivos y del tipo de apoyo que buscas. Después podrás decidir si quieres empezar un plan.</p>
+    <p>¿Ya eres paciente? <Link href="/contacto" className="textlink">Pide tu seguimiento o cambia una cita.</Link></p>
+    <Calendar/>
+  </section>;
 }

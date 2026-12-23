@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import type { SanityPost, SanityCategory } from '@/app/types/sanity';
 import { ArticleCard } from '@/app/components/blog/ArticleCard';
 import { CategoryFilter } from '@/app/components/blog/CategoryFilter';
@@ -21,36 +20,27 @@ export function BlogPageClient({ posts, categories }: BlogPageClientProps) {
 
   return (
     <div className={styles.page}>
-      <motion.header
-        className={styles.header}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <span className={styles.badge}>Blog</span>
-        <h1 className={styles.title}>Artículos sobre salud digestiva</h1>
-        <p className={styles.subtitle}>
-          Información práctica y basada en evidencia para entender y mejorar tu
-          salud digestiva. Sin falsas promesas, solo conocimiento útil.
-        </p>
-      </motion.header>
+      <header className="wrap lead">
+        <p className="kicker">Blog</p>
+        <h1>Artículos sobre salud digestiva</h1>
+      </header>
 
-      <CategoryFilter
+      {categories.length > 1 && <CategoryFilter
         categories={categories}
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
-      />
+      />}
 
       {filteredPosts.length > 0 ? (
         <div className={styles.grid}>
-          {filteredPosts.map((post, index) => (
-            <ArticleCard key={post._id} post={post} index={index} />
+          {filteredPosts.map((post) => (
+            <ArticleCard key={post._id} post={post} />
           ))}
         </div>
       ) : (
         <div className={styles.emptyState}>
-          <h3>No hay artículos en esta categoría</h3>
-          <p>Prueba seleccionando otra categoría o vuelve a "Todos"</p>
+          <h2>No hay artículos disponibles</h2>
+          {activeCategory && <p>Prueba con otra categoría o vuelve a «Todos».</p>}
         </div>
       )}
     </div>

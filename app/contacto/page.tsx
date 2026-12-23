@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
-import emailjs from '@emailjs/browser';
+import Link from 'next/link';
+import { email } from '../site';
 import styles from "../styles/contacto.module.css";
+
+const configured = Boolean(process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID && process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID && process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY);
 
 export default function ContactoPage() {
   const [sending, setSending] = useState(false);
@@ -11,12 +14,21 @@ export default function ContactoPage() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    if (!configured) {
+      const data = new FormData(form);
+      const params = new URLSearchParams({
+        subject: String(data.get("motivo")),
+        body: `${data.get("mensaje")}\n\n${data.get("nombre")}\n${data.get("email")}`,
+      });
+      location.href = `mailto:${email}?${params.toString().replaceAll("+", "%20")}`;
+      return;
+    }
     setSending(true);
     setError(false);
 
-    const form = e.currentTarget;
-
     try {
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.sendForm(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
         process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
@@ -35,8 +47,8 @@ export default function ContactoPage() {
   return (
     <div className={styles.page}>
       <section className={styles.header}>
-        <p className={styles.badge}>Contacto</p>
-        <h1 className={styles.title}>Hablemos de tu salud digestiva</h1>
+        <p className="kicker">Contacto</p>
+        <h1 className={styles.title}>¿Tienes dudas antes de reservar?</h1>
         <p className={styles.text}>
           Si tienes dudas sobre el acompañamiento, los planes o el proceso de
           reserva, cuéntamelo en este formulario. Te responderé personalmente
@@ -47,7 +59,7 @@ export default function ContactoPage() {
       <section className={styles.layout}>
         <div className={styles.formWrapper}>
           {sent ? (
-            <div className={styles.successMessage}>
+            <div role="status" className={styles.successMessage}>
               <h2>Mensaje enviado</h2>
               <p>
                 Gracias por escribirme. Te responderé lo antes posible.
@@ -67,6 +79,7 @@ export default function ContactoPage() {
                   type="text"
                   id="nombre"
                   name="nombre"
+                  autoComplete="name"
                   placeholder="Escribe tu nombre"
                   required
                 />
@@ -78,6 +91,7 @@ export default function ContactoPage() {
                   type="email"
                   id="email"
                   name="email"
+                  autoComplete="email"
                   placeholder="tucorreo@ejemplo.com"
                   required
                 />
@@ -87,7 +101,7 @@ export default function ContactoPage() {
                 <label htmlFor="motivo">Motivo principal de consulta</label>
                 <select id="motivo" name="motivo" required>
                   <option value="">Selecciona una opción</option>
-                  <option value="Tengo síntomas digestivos y quiero orientación">Tengo síntomas digestivos y quiero orientación</option>
+                  <option>Quiero cambiar una cita</option>
                   <option value="Quiero saber qué plan es mejor para mí">Quiero saber qué plan es mejor para mí</option>
                   <option value="Dudas sobre la reserva o horarios">Dudas sobre la reserva o horarios</option>
                   <option value="Otros motivos">Otros motivos</option>
@@ -95,31 +109,29 @@ export default function ContactoPage() {
               </div>
 
               <div className={styles.field}>
-                <label htmlFor="mensaje">Cuéntame brevemente tu situación</label>
+                <label htmlFor="mensaje">Tu pregunta sobre el servicio</label>
+                <p id="aviso">No incluyas síntomas, diagnósticos ni informes médicos. <Link className="textlink" href="/privacidad">Política de privacidad</Link></p>
                 <textarea
                   id="mensaje"
                   name="mensaje"
                   rows={5}
-                  placeholder="Escribe aquí lo que te preocupa o las dudas que tienes"
+                  aria-describedby="aviso"
+                  placeholder="Por ejemplo, ¿hay citas por la tarde?"
                   required
                 />
               </div>
 
+              {!configured && <p>Se abrirá tu aplicación de correo. Revisa y envía el mensaje desde allí.</p>}
               <button type="submit" className={styles.submit} disabled={sending}>
-                {sending ? 'Enviando...' : 'Enviar mensaje'}
+                {sending ? 'Enviando…' : configured ? 'Enviar mensaje' : 'Preparar correo'}
               </button>
 
               {error && (
-                <p className={styles.errorMessage}>
+                <p role="alert" className={styles.errorMessage}>
                   Hubo un error al enviar el mensaje. Inténtalo de nuevo o escríbeme directamente al correo.
                 </p>
               )}
 
-              <p className={styles.disclaimer}>
-                Este formulario no sustituye una valoración médica. No compartas
-                datos especialmente sensibles como informes completos o resultados
-                de pruebas en este primer contacto.
-              </p>
             </form>
           )}
         </div>
@@ -127,18 +139,17 @@ export default function ContactoPage() {
         <aside className={styles.info}>
           <h2>O si lo prefieres…</h2>
           <p>
-            También puedes contactar directamente por correo o teléfono si te
+            También puedes contactar directamente por correo o WhatsApp si te
             resulta más cómodo.
           </p>
-          <p className={styles.highlight}>royanocabrerodiego@gmail.com</p>
+          <a className="textlink" href={`mailto:${email}`}>{email}</a>
+          <p><a className="textlink" href="https://wa.me/34658959662">Abrir WhatsApp ↗</a></p>
           <p className={styles.small}>
             Horario de atención: Lunes a viernes de 9:00 a 18:00.
           </p>
           <p className={styles.small}>
             Si prefieres reservar directamente una videollamada,{' '}
-            <a href="/reservar" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
-              haz clic aquí para agendar tu cita
-            </a>.
+            <Link href="/reservar" className="textlink">elige día y hora</Link>.
             También puedes usar este correo para cambios o dudas puntuales.
           </p>
         </aside>
