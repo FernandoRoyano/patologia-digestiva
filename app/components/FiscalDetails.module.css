@@ -1,0 +1,26 @@
+.sheet {
+  margin-block: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  overflow: hidden;
+}
+.notice {
+  padding: 1.25rem 1.5rem;
+  background: #fff1e8;
+  color: #7d321c;
+}
+.notice strong { display: block; margin-bottom: .25rem; }
+.sheet dl { margin: 0 1.5rem; }
+.sheet dl div {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 1rem;
+  padding-block: 1.1rem;
+}
+.sheet dl div + div { border-top: 1px solid var(--line); }
+.sheet dt { color: var(--forest); font-weight: 600; }
+.sheet dd { margin: 0; }
+@media (max-width: 600px) {
+  .sheet dl div { grid-template-columns: 1fr; gap: .25rem; }
+}
